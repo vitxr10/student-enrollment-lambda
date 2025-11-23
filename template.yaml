@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  student-enrollment
+
+  Sample SAM Template for student-enrollment
+
+Globals:
+  Function:
+    Timeout: 3
+
+Resources:
+  StudentEnrollmentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: student-enrollment
+      CodeUri: app/
+      Handler: handler.lambda_handler
+      Runtime: python3.12
+      Architectures:
+      - x86_64
+      Events:
+        HelloWorld:
+          Type: Api
+          Properties:
+            Path: /hello
+            Method: get
+
+Outputs:
+  HelloWorldApi:
+    Description: API Gateway endpoint URL for Prod stage for Hello World function
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/hello/"
+  StudentEnrollmentFunction:
+    Description: StudentEnrollment Lambda Function ARN
+    Value: !GetAtt StudentEnrollmentFunction.Arn
+  StudentEnrollmentFunctionIamRole:
+    Description: Implicit IAM Role created for StudentEnrollment Function
+    Value: !GetAtt StudentEnrollmentFunctionRole.Arn
