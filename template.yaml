@@ -1,38 +1,59 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  student-enrollment
+  student-enrollment-lambda
 
-  Sample SAM Template for student-enrollment
+  Sample SAM Template for student-enrollment-lambda
 
 Globals:
   Function:
-    Timeout: 3
+    Timeout: 30
 
 Resources:
   StudentEnrollmentFunction:
     Type: AWS::Serverless::Function
     Properties:
-      FunctionName: student-enrollment
+      FunctionName: student-enrollment-lambda
       CodeUri: app/
       Handler: handler.lambda_handler
       Runtime: python3.12
       Architectures:
-      - x86_64
-      Events:
-        HelloWorld:
-          Type: Api
-          Properties:
-            Path: /hello
-            Method: get
+        - x86_64
+      Environment:
+        Variables:
+          STUDENT_TABLE: !Ref StudentEnrollmentTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref StudentEnrollmentTable
+
+  StudentEnrollmentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: student-enrollment-db
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 10
+        WriteCapacityUnits: 10
+      AttributeDefinitions:
+        - AttributeName: AlunoId
+          AttributeType: S
+        - AttributeName: MatriculaId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: AlunoId
+          KeyType: HASH
+        - AttributeName: MatriculaId
+          KeyType: RANGE
 
 Outputs:
-  HelloWorldApi:
-    Description: API Gateway endpoint URL for Prod stage for Hello World function
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/hello/"
-  StudentEnrollmentFunction:
+  StudentEnrollmentFunctionArn:
     Description: StudentEnrollment Lambda Function ARN
     Value: !GetAtt StudentEnrollmentFunction.Arn
+    
   StudentEnrollmentFunctionIamRole:
     Description: Implicit IAM Role created for StudentEnrollment Function
     Value: !GetAtt StudentEnrollmentFunctionRole.Arn
+
+  StudentEnrollmentTableName:
+    Description: Student Enrollment DynamoDB Table
+    Value: !Ref StudentEnrollmentTable

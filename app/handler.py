@@ -1,42 +1,24 @@
 import json
-
-# import requests
+import boto3
+from boto3.dynamodb.conditions import Key, Attr
 
 
 def lambda_handler(event, context):
-    """Sample pure Lambda function
+    #print('iniciando lambda')
+    dynamodb = boto3.resource('dynamodb', region_name='sa-east-1')
+    table = dynamodb.Table('student-enrollment-db')
 
-    Parameters
-    ----------
-    event: dict, required
-        API Gateway Lambda Proxy Input Format
+    #print('criou a table')
+    # O body chega como string, convertemos para dict
+    data = json.loads(event["body"])
 
-        Event doc: https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html#api-gateway-simple-proxy-for-lambda-input-format
-
-    context: object, required
-        Lambda Context runtime methods and attributes
-
-        Context doc: https://docs.aws.amazon.com/lambda/latest/dg/python-context-object.html
-
-    Returns
-    ------
-    API Gateway Lambda Proxy Output Format: dict
-
-        Return doc: https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html
-    """
-
-    # try:
-    #     ip = requests.get("http://checkip.amazonaws.com/")
-    # except requests.RequestException as e:
-    #     # Send some context about this error to Lambda Logs
-    #     print(e)
-
-    #     raise e
+    # Faz o insert no Dynamo
+    table.put_item(Item=data)
 
     return {
-        "statusCode": 200,
+        "statusCode": 201,
         "body": json.dumps({
-            "message": "hello world",
-            # "location": ip.text.replace("\n", "")
-        }),
+            "message": "Aluno cadastrado com sucesso",
+            "item": data
+        })
     }
